@@ -1,0 +1,305 @@
+/* Live wall and replay. Tokens only — no literal colours, one radius system. */
+
+/* ── Wall ─────────────────────────────────────────────────────────── */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s-4);
+}
+
+@media (max-width: 700px) {
+  .wall {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Tile ─────────────────────────────────────────────────────────── */
+
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.tile__surface {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+}
+
+.tile__surface:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.tile__media {
+  position: relative;
+  width: 100%;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.tile--full .tile__media {
+  max-height: min(66dvh, 620px);
+}
+
+.tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile--full .tile__img {
+  object-fit: contain;
+}
+
+.tile__blank {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  color: var(--text-3);
+  text-align: center;
+  padding: var(--s-4);
+}
+
+.tile__boxes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tile__box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  border-radius: var(--r-xs);
+}
+
+.tile__box-label {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  margin-bottom: 3px;
+  padding: 2px var(--s-2);
+  border-radius: var(--r-xs);
+  color: var(--text-on-accent);
+  white-space: nowrap;
+}
+
+.tile__expand {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.tile__surface:hover .tile__expand,
+.tile__surface:focus-visible .tile__expand {
+  opacity: 1;
+}
+
+.tile__bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.tile__meta {
+  color: var(--text-2);
+}
+
+.tile-skeleton {
+  overflow: hidden;
+}
+
+.tile-skeleton__bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+}
+
+.wall__zoom {
+  width: min(1100px, 94vw);
+}
+
+/* ── Replay ───────────────────────────────────────────────────────── */
+
+.replay {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+/* Stacked, the player comes first — nobody wants to scroll past forty clips
+   to reach the picture. */
+@media (max-width: 900px) {
+  .replay {
+    grid-template-columns: 1fr;
+  }
+
+  .replay__stage {
+    order: -1;
+  }
+
+  .replay__list {
+    max-height: 320px;
+  }
+}
+
+.replay__list {
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+.cliplist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.cliplist__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.cliplist__item:hover {
+  background: var(--surface-2);
+}
+
+.cliplist__item--on {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.cliplist__meta {
+  color: var(--text-2);
+}
+
+.replay__stage {
+  overflow: hidden;
+}
+
+.replay__screen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-3);
+}
+
+.replay__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.replay__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+  flex-wrap: wrap;
+}
+
+.replay__count {
+  color: var(--text-2);
+  min-width: 62px;
+  text-align: right;
+}
+
+.replay__caption {
+  color: var(--text-2);
+  padding: 0 var(--s-4) var(--s-4);
+}
+
+/* ── Scrubber ─────────────────────────────────────────────────────── */
+
+.scrub {
+  position: relative;
+  flex: 1 1 160px;
+  min-width: 120px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.scrub__track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.scrub__fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.scrub__knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.scrub:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--r-pill);
+}
+
+/* ── Page ─────────────────────────────────────────────────────────── */
+
+.livepage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.livepage__switch {
+  display: flex;
+}

@@ -1,0 +1,443 @@
+/* Setup flow. Full screen, one question at a time. Tokens only. */
+
+.ob {
+  min-height: 100dvh;
+  background: var(--bg-sunken);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-8) var(--s-5) var(--s-12);
+}
+
+/*
+ * One question at a time deserves to sit in the middle of the screen, not
+ * stranded against the top edge. `min-height` (rather than `height`) means a
+ * tall step — the map picker, the camera list — simply grows the page and
+ * scrolls normally instead of being clipped by the centring.
+ */
+.ob__stage {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ob-step {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.ob-step--wide {
+  max-width: 720px;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────────── */
+
+.ob-step__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 32px;
+}
+
+.ob-step__bar-left,
+.ob-step__bar-right {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+}
+
+.ob-step__bar-right {
+  justify-content: flex-end;
+}
+
+.ob-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.ob-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  transition:
+    background-color var(--dur) var(--ease),
+    width var(--dur) var(--ease);
+}
+
+.ob-dot--done {
+  background: var(--accent-line);
+}
+
+.ob-dot--current {
+  width: 20px;
+  background: var(--accent);
+}
+
+/* ── Head and body ────────────────────────────────────────────────── */
+
+.ob-step__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.ob-lead {
+  color: var(--text-2);
+  max-width: 52ch;
+}
+
+.ob-step__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.ob-step__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.ob-muted {
+  color: var(--text-2);
+}
+
+.ob-error {
+  color: var(--danger);
+}
+
+.ob-form,
+.ob-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.ob-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.ob-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.ob-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ob-code {
+  display: inline-block;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--text);
+  align-self: flex-start;
+}
+
+.ob-details > summary {
+  cursor: pointer;
+  color: var(--text-2);
+  padding: var(--s-2) 0;
+}
+
+.ob-details[open] > summary {
+  margin-bottom: var(--s-2);
+}
+
+/* ── Welcome ──────────────────────────────────────────────────────── */
+
+.ob-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  align-items: flex-start;
+}
+
+/* ── Room chips ───────────────────────────────────────────────────── */
+
+.ob-roomform {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+}
+
+.ob-roomform .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.ob-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 520;
+  color: var(--text);
+}
+
+.ob-chip--on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ob-chip--add {
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.ob-chip--add:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ob-chip__x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-pill);
+  color: var(--accent-strong);
+}
+
+.ob-chip__x:hover {
+  background: var(--surface);
+}
+
+/* ── Cameras ──────────────────────────────────────────────────────── */
+
+.ob-cams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-3);
+}
+
+.ob-cam {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.ob-cam__thumb {
+  width: 84px;
+  height: 60px;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+}
+
+.ob-cam__thumb--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--text-3);
+}
+
+.ob-cam__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+  align-items: flex-start;
+}
+
+/* ── Sensing boards ───────────────────────────────────────────────── */
+
+.ob-boards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.ob-board {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.ob-board__icon {
+  color: var(--accent-strong);
+  flex: none;
+}
+
+.ob-board__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Scan ─────────────────────────────────────────────────────────── */
+
+.ob-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--s-3);
+}
+
+.ob-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--accent-strong);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.ob-choice:hover {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-md);
+}
+
+.ob-choice:active {
+  transform: scale(0.995);
+}
+
+.ob-choice > .t-label {
+  color: var(--text);
+}
+
+.ob-video {
+  width: 100%;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* ── Done ─────────────────────────────────────────────────────────── */
+
+.ob-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-6);
+}
+
+.ob-summary section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.ob-summary__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.ob-summary__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  color: var(--text-3);
+}
+
+.ob-summary__item--done {
+  color: var(--ok);
+}
+
+.ob-summary__item .t-label {
+  color: var(--text);
+}
+
+.ob-summary__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* ── Narrow screens ───────────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .ob {
+    padding: var(--s-5) var(--s-4) var(--s-10);
+  }
+
+  .ob-step {
+    gap: var(--s-6);
+  }
+
+  .ob-step__head .t-display {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .ob-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .ob-roomform {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ob-dot--current {
+    width: 14px;
+  }
+
+  .ob-dots {
+    gap: var(--s-1);
+  }
+}

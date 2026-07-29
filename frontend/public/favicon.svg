@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>AEGIS</title>
+  <path
+    d="M16 3.2 L26.8 7.4 V15.6 C26.8 22.3 22.4 27.4 16 29.4 C9.6 27.4 5.2 22.3 5.2 15.6 V7.4 Z"
+    fill="#0FA3B1"
+  />
+  <path
+    d="M10.6 16.9 L16 11.8 L21.4 16.9"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M10.6 21.9 L16 16.8 L21.4 21.9"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.5"
+  />
+</svg>

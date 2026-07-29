@@ -1,0 +1,109 @@
+/* MCP agent panel. Tokens only. */
+
+.agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.agent__muted {
+  color: var(--text-2);
+}
+
+.agent__state {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+
+.agent__state-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.agent__eye {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+
+.agent__eye--on {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+
+@media (max-width: 560px) {
+  .agent__state {
+    flex-wrap: wrap;
+  }
+}
+
+.agent__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .agent__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agent__list,
+.agent__feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.agent__row,
+.agent__call {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-2);
+  border-radius: var(--r-sm);
+}
+
+.agent__call + .agent__call {
+  border-top: 1px solid var(--line-soft);
+}
+
+.agent__row-text,
+.agent__call-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.agent__call-text .t-label {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent__call-icon {
+  flex: none;
+  display: inline-flex;
+  color: var(--ok);
+}
+
+.agent__call-icon--bad {
+  color: var(--danger);
+}

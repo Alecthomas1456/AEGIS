@@ -1,0 +1,136 @@
+/* Notification popover, anchored under the bell in the header pill. */
+
+.notif {
+  position: relative;
+  display: flex;
+}
+
+.notif__panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-4);
+  gap: var(--s-3);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+}
+
+.notif__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.notif__head h2 {
+  margin: 0;
+}
+
+.notif__muted {
+  color: var(--text-3);
+}
+
+.notif__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Eight rows is about a screenful; past that the incidents page is the
+     right destination, and the footer button says so. */
+  max-height: 380px;
+  overflow-y: auto;
+  margin-inline: calc(var(--s-2) * -1);
+}
+
+.notif__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-3) var(--s-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.notif__row:hover,
+.notif__row:focus-visible {
+  background: var(--surface-2);
+}
+
+.notif__row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notif__title {
+  color: var(--text);
+  /* Two lines, then ellipsis: incident titles are sentences, not labels. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notif__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.notif__dot--danger { background: var(--danger); }
+.notif__dot--warn { background: var(--warn); }
+.notif__dot--ok { background: var(--ok); }
+.notif__dot--accent { background: var(--accent); }
+.notif__dot--neutral { background: var(--text-3); }
+
+.notif__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-6) var(--s-4);
+  text-align: center;
+  color: var(--text-2);
+}
+
+.notif__empty svg {
+  color: var(--ok);
+  margin-bottom: var(--s-1);
+}
+
+.notif__empty p {
+  margin: 0;
+}
+
+.notif__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--line-soft);
+}
+
+@media (max-width: 640px) {
+  .notif__panel {
+    position: fixed;
+    top: auto;
+    bottom: var(--s-4);
+    left: var(--s-4);
+    right: var(--s-4);
+    width: auto;
+  }
+}

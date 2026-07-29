@@ -1,0 +1,198 @@
+/* The 3D house view: canvas stage plus floating glass instrumentation. */
+
+.house {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.house__stage {
+  position: relative;
+  height: clamp(420px, 62vh, 720px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  /* A soft studio floor so a white architectural model has something to sit on. */
+  background:
+    radial-gradient(
+      120% 90% at 50% 12%,
+      var(--surface) 0%,
+      var(--surface-2) 55%,
+      var(--surface-3) 100%
+    );
+}
+
+.house__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.house__hud {
+  position: absolute;
+  z-index: 2;
+  width: min(268px, calc(100% - var(--s-8)));
+}
+
+.house__hud--controls {
+  top: var(--s-4);
+  left: var(--s-4);
+}
+
+.house__hud--occupancy {
+  top: var(--s-4);
+  right: var(--s-4);
+  max-height: calc(100% - var(--s-12));
+  overflow-y: auto;
+}
+
+.house__hint {
+  position: absolute;
+  z-index: 2;
+  left: var(--s-4);
+  bottom: var(--s-4);
+  max-width: calc(100% - var(--s-8));
+}
+
+.house-hud__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.house-hud__muted {
+  color: var(--text-2);
+}
+
+.house-hud__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.house-hud__rooms,
+.house-hud__people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.house-hud__room {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-1) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.house-hud__room:last-child {
+  border-bottom: 0;
+}
+
+.house-person {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-sm);
+  text-align: left;
+  color: var(--text);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.house-person:hover {
+  background: var(--surface-3);
+}
+
+.house-person[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.house-person__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+/* The name keeps its full width; the room label is what gives way. */
+.house-person__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.house-person > .t-caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.house-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.house-legend__ramp {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+}
+
+/* Labels drawn inside the WebGL scene via drei's <Html>. */
+.house-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+
+.house-tag--quiet {
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 14px;
+  padding: 2px 7px;
+}
+
+.house-tag__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+
+/* Stacked layout: below ~760px the panels would cover the model. */
+.house__panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s-4);
+}
+
+@media (max-width: 760px) {
+  .house__stage {
+    height: clamp(300px, 48vh, 460px);
+    border-radius: var(--r-lg);
+  }
+}

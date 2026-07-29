@@ -1,0 +1,8 @@
+dist
+node_modules
+coverage
+package-lock.json
+
+# Reproduced verbatim from AEGIS_V2_SPEC.md §2.2 — kept byte-identical to the
+# spec so token values can be diffed against it.
+src/design/tokens.css

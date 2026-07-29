@@ -1,0 +1,284 @@
+diff --git a/firmware/esp32-csi-node/main/c6_sync_espnow.c b/firmware/esp32-csi-node/main/c6_sync_espnow.c
+index fbdf4054..850ff4a8 100644
+--- a/firmware/esp32-csi-node/main/c6_sync_espnow.c
++++ b/firmware/esp32-csi-node/main/c6_sync_espnow.c
+@@ -54,6 +54,58 @@ static uint32_t s_tx_fail  = 0;
+ static uint32_t s_rx_count = 0;
+ static uint32_t s_rx_magic_match = 0;
+ 
++/* ---- AEGIS link-RSSI table (radio-tomographic localization) ----------------
++ * Every 100 ms beacon from a peer is a free "probe" on the link peer->us. We
++ * EMA the RSSI per peer; the host (AEGIS) reads these via
++ * c6_sync_espnow_get_links() and runs RTI to locate people from which links a
++ * body disturbs. Purely additive — the time-sync behaviour is untouched. */
++#define RV_LINK_MAX 8
++typedef struct {
++    uint64_t peer_id;       /* sender MAC packed into u64 */
++    int16_t  rssi_ema_q4;   /* EMA RSSI in Q4 fixed point (dBm << 4) */
++    uint64_t last_us;
++    bool     used;
++} rv_link_t;
++static rv_link_t s_links[RV_LINK_MAX];
++
++static void link_observe(uint64_t peer_id, int8_t rssi)
++{
++    uint64_t now = (uint64_t)esp_timer_get_time();
++    int free_slot = -1;
++    for (int i = 0; i < RV_LINK_MAX; i++) {
++        if (s_links[i].used && s_links[i].peer_id == peer_id) {
++            int16_t cur = s_links[i].rssi_ema_q4;
++            int16_t meas = (int16_t)rssi << 4;
++            s_links[i].rssi_ema_q4 = cur + ((meas - cur) >> 3); /* alpha = 1/8 */
++            s_links[i].last_us = now;
++            return;
++        }
++        if (!s_links[i].used && free_slot < 0) free_slot = i;
++    }
++    if (free_slot >= 0) {
++        s_links[free_slot].used        = true;
++        s_links[free_slot].peer_id     = peer_id;
++        s_links[free_slot].rssi_ema_q4 = (int16_t)rssi << 4;
++        s_links[free_slot].last_us     = now;
++    }
++}
++
++int c6_sync_espnow_get_links(uint64_t *ids, int8_t *rssis, int max)
++{
++    int n = 0;
++    uint64_t now = (uint64_t)esp_timer_get_time();
++    for (int i = 0; i < RV_LINK_MAX && n < max; i++) {
++        if (s_links[i].used && (now - s_links[i].last_us) < 3000000ULL) {
++            ids[n]   = s_links[i].peer_id;
++            rssis[n] = (int8_t)(s_links[i].rssi_ema_q4 >> 4);
++            n++;
++        }
++    }
++    return n;
++}
++
++uint64_t c6_sync_espnow_local_id(void) { return s_local_id; }
++
+ /* ADR-110 P10 — EMA-smoothed offset (host-side trajectory in firmware).
+  *
+  * The §A0.8 four-minute soak measured 540 µs sample-stdev around a true
+@@ -117,6 +169,15 @@ static void on_recv(const uint8_t *src_mac, const uint8_t *data, int len)
+     uint64_t sender_id = src_mac ? mac6_to_u64(src_mac) : 0;
+     uint64_t now_us    = (uint64_t)esp_timer_get_time();
+ 
++    /* AEGIS RTI: log this link's RSSI (peer -> us). The beacon doubles as the
++     * tomography probe — no extra traffic needed. */
++#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
++    int8_t link_rssi = (info && info->rx_ctrl) ? (int8_t)info->rx_ctrl->rssi : 0;
++#else
++    int8_t link_rssi = 0;
++#endif
++    if (sender_id) link_observe(sender_id, link_rssi);
++
+     /* Adopt sender as leader if it's claiming leadership AND its ID is
+      * lower than our current leader (or we have no leader). Lowest MAC
+      * wins — deterministic. */
+diff --git a/firmware/esp32-csi-node/main/c6_sync_espnow.h b/firmware/esp32-csi-node/main/c6_sync_espnow.h
+index c8993896..1973ee1b 100644
+--- a/firmware/esp32-csi-node/main/c6_sync_espnow.h
++++ b/firmware/esp32-csi-node/main/c6_sync_espnow.h
+@@ -63,6 +63,16 @@ uint32_t c6_sync_espnow_tx_fail(void);
+ uint32_t c6_sync_espnow_rx_count(void);
+ uint32_t c6_sync_espnow_rx_magic_match(void);
+ 
++/* ---- AEGIS link-RSSI (radio-tomographic localization) ---- */
++
++/** This board's own MAC packed into a u64 (matches the peer_id others see). */
++uint64_t c6_sync_espnow_local_id(void);
++
++/** Fill ids[]/rssis[] with up to `max` currently-active peer links (those heard
++ * in the last 3 s). Returns the count. Each (id, rssi) is one board-to-board
++ * link's smoothed RSSI in dBm — the input to host-side RTI. */
++int c6_sync_espnow_get_links(uint64_t *ids, int8_t *rssis, int max);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/firmware/esp32-csi-node/main/edge_processing.c b/firmware/esp32-csi-node/main/edge_processing.c
+index ea67738c..18d49c58 100644
+--- a/firmware/esp32-csi-node/main/edge_processing.c
++++ b/firmware/esp32-csi-node/main/edge_processing.c
+@@ -585,6 +585,36 @@ static void send_vitals_packet(void)
+     s_latest_pkt = pkt;
+     s_pkt_valid = true;
+ 
++    /* AEGIS multi-person vitals (magic 0xC5110008): the firmware already
++     * computes EACH person's breathing + heart rate in s_persons[] but the
++     * vitals packet only carries the aggregate. Emit the per-person array so the
++     * host can count DISTINCT heartbeats = distinct people, and show everyone's
++     * vitals. Header 8 bytes {magic u32, node_id u8, n_persons u8, pad u16},
++     * then per person 8 bytes {breathing*100 u16, heart*10000 u32, subcarrier
++     * u8, pad u8}. Magic is unused by RuView (0x0001-0006) and our link report
++     * (0x0007). */
++    {
++        uint8_t mbuf[8 + EDGE_MAX_PERSONS * 8];
++        uint32_t mmagic = 0xC5110008u;
++        memcpy(mbuf, &mmagic, 4);
++        mbuf[4] = pkt.node_id;
++        mbuf[6] = 0; mbuf[7] = 0;
++        uint16_t moff = 8;
++        uint8_t mcnt = 0;
++        for (uint8_t p = 0; p < EDGE_MAX_PERSONS; p++) {
++            if (!s_persons[p].active) continue;
++            uint16_t br = (uint16_t)(s_persons[p].breathing_bpm * 100.0f);
++            uint32_t hr = (uint32_t)(s_persons[p].heartrate_bpm * 10000.0f);
++            memcpy(mbuf + moff, &br, 2); moff += 2;
++            memcpy(mbuf + moff, &hr, 4); moff += 4;
++            mbuf[moff++] = s_persons[p].subcarrier_idx;
++            mbuf[moff++] = 0;
++            mcnt++;
++        }
++        mbuf[5] = mcnt;
++        if (mcnt > 0) stream_sender_send(mbuf, moff);
++    }
++
+     /* ADR-063: If mmWave is active, send fused 48-byte packet instead. */
+     mmwave_state_t mw;
+     if (mmwave_sensor_get_state(&mw) && mw.detected) {
+diff --git a/firmware/esp32-csi-node/main/main.c b/firmware/esp32-csi-node/main/main.c
+index ef576890..912df3eb 100644
+--- a/firmware/esp32-csi-node/main/main.c
++++ b/firmware/esp32-csi-node/main/main.c
+@@ -49,10 +49,47 @@ static const char *TAG = "main";
+ /* ADR-040: WASM timer handle (calls on_timer at configurable interval). */
+ static esp_timer_handle_t s_wasm_timer;
+ 
++/* AEGIS: periodic board-to-board link-RSSI report timer (radio-tomographic
++ * localization). Sends a small UDP packet of this node's heard link strengths
++ * to the same aggregator the CSI/vitals already stream to. */
++static esp_timer_handle_t s_link_timer;
++#define RV_LINK_REPORT_MAGIC 0xC5110007u
++#define RV_LINK_MAX_REPORT   8
++
+ /* Runtime configuration (loaded from NVS or Kconfig defaults).
+  * Global so other modules (wasm_upload.c) can access pubkey, etc. */
+ nvs_config_t g_nvs_config;
+ 
++/* AEGIS link report: serialize the peer links this board currently hears and
++ * UDP them to the aggregator. Packet (little-endian):
++ *   u32 magic=0xC5110007, u8 node_id, u8 n_links, u16 pad, u64 local_mac,
++ *   then n_links x { u64 peer_mac, i8 rssi, u8 pad[3] }   (12 bytes each)
++ * Purely additive to the existing CSI/vitals UDP stream. */
++static void rv_link_report_cb(void *arg)
++{
++    (void)arg;
++    uint64_t ids[RV_LINK_MAX_REPORT];
++    int8_t   rssis[RV_LINK_MAX_REPORT];
++    int n = c6_sync_espnow_get_links(ids, rssis, RV_LINK_MAX_REPORT);
++    if (n <= 0) return;
++
++    uint8_t buf[16 + RV_LINK_MAX_REPORT * 12];
++    uint32_t magic = RV_LINK_REPORT_MAGIC;
++    memcpy(buf + 0, &magic, 4);
++    buf[4] = g_nvs_config.node_id;
++    buf[5] = (uint8_t)n;
++    buf[6] = 0; buf[7] = 0;
++    uint64_t local = c6_sync_espnow_local_id();
++    memcpy(buf + 8, &local, 8);
++    size_t off = 16;
++    for (int i = 0; i < n; i++) {
++        memcpy(buf + off, &ids[i], 8); off += 8;
++        buf[off++] = (uint8_t)rssis[i];
++        buf[off++] = 0; buf[off++] = 0; buf[off++] = 0;
++    }
++    stream_sender_send(buf, off);
++}
++
+ /* Event group bits */
+ #define WIFI_CONNECTED_BIT BIT0
+ #define WIFI_FAIL_BIT      BIT1
+@@ -276,6 +313,17 @@ void app_main(void)
+     if (espnow_ret != ESP_OK) {
+         ESP_LOGW(TAG, "c6_sync_espnow_init failed: %s (continuing without ESP-NOW sync)",
+                  esp_err_to_name(espnow_ret));
++    } else {
++        /* AEGIS: start the board-to-board link-RSSI report (radio-tomographic
++         * localization). 300 ms cadence → ~3 Hz link matrix at the host. */
++        const esp_timer_create_args_t link_args = {
++            .callback = &rv_link_report_cb,
++            .name = "rv_link",
++        };
++        if (esp_timer_create(&link_args, &s_link_timer) == ESP_OK) {
++            esp_timer_start_periodic(s_link_timer, 300000); /* 300 ms */
++            ESP_LOGI(TAG, "AEGIS link-RSSI report started (RTI, 3 Hz)");
++        }
+     }
+ #endif
+ 
+diff --git a/firmware/esp32-csi-node/main/ota_update.c b/firmware/esp32-csi-node/main/ota_update.c
+index eed5c667..846d7372 100644
+--- a/firmware/esp32-csi-node/main/ota_update.c
++++ b/firmware/esp32-csi-node/main/ota_update.c
+@@ -23,9 +23,6 @@ static const char *TAG = "ota_update";
+ /** OTA HTTP server port. */
+ #define OTA_PORT 8032
+ 
+-/** Maximum firmware size (900 KB — matches CI binary size gate). */
+-#define OTA_MAX_SIZE (900 * 1024)
+-
+ /** NVS namespace and key for the OTA pre-shared key. */
+ #define OTA_NVS_NAMESPACE "security"
+ #define OTA_NVS_KEY       "ota_psk"
+@@ -99,7 +96,7 @@ static esp_err_t ota_status_handler(httpd_req_t *req)
+         app->version, app->date, app->time,
+         running ? running->label : "unknown",
+         update ? update->label : "none",
+-        OTA_MAX_SIZE);
++        update ? (int)update->size : 0);
+ 
+     httpd_resp_set_type(req, "application/json");
+     httpd_resp_send(req, response, len);
+@@ -121,18 +118,19 @@ static esp_err_t ota_upload_handler(httpd_req_t *req)
+ 
+     ESP_LOGI(TAG, "OTA update started, content_length=%d", req->content_len);
+ 
+-    if (req->content_len <= 0 || req->content_len > OTA_MAX_SIZE) {
+-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST,
+-                            "Invalid firmware size (must be 1B - 900KB)");
+-        return ESP_FAIL;
+-    }
+-
+     const esp_partition_t *update_partition = esp_ota_get_next_update_partition(NULL);
+     if (update_partition == NULL) {
+         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR,
+                             "No OTA partition available");
+         return ESP_FAIL;
+     }
++    if (req->content_len <= 0 || req->content_len > (int)update_partition->size) {
++        char msg[96];
++        snprintf(msg, sizeof(msg), "Invalid firmware size (must be 1B - %luB)",
++                 (unsigned long)update_partition->size);
++        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, msg);
++        return ESP_FAIL;
++    }
+ 
+     esp_ota_handle_t ota_handle;
+     esp_err_t err = esp_ota_begin(update_partition, OTA_WITH_SEQUENTIAL_WRITES, &ota_handle);
+diff --git a/firmware/esp32-csi-node/provision.py b/firmware/esp32-csi-node/provision.py
+index d87ccd04..6fd8e85c 100644
+--- a/firmware/esp32-csi-node/provision.py
++++ b/firmware/esp32-csi-node/provision.py
+@@ -234,6 +234,11 @@ def build_nvs_csv(args):
+         writer.writerow(["swarm_hb", "data", "u16", str(args.swarm_hb)])
+     if args.swarm_ingest is not None:
+         writer.writerow(["swarm_ingest", "data", "u16", str(args.swarm_ingest)])
++    # AEGIS: OTA pre-shared key lives in the separate "security" NVS namespace.
++    # Setting it enables over-the-WiFi firmware updates (POST /ota on :8032).
++    if getattr(args, "ota_psk", None):
++        writer.writerow(["security", "namespace", "", ""])
++        writer.writerow(["ota_psk", "data", "string", args.ota_psk])
+     return buf.getvalue()
+ 
+ 
+@@ -352,6 +357,7 @@ def main():
+     parser.add_argument("--zone", type=str, help="Zone name for this node (e.g. lobby, hallway)")
+     parser.add_argument("--swarm-hb", type=int, help="Swarm heartbeat interval in seconds (default 30)")
+     parser.add_argument("--swarm-ingest", type=int, help="Swarm vector ingest interval in seconds (default 5)")
++    parser.add_argument("--ota-psk", type=str, help="OTA pre-shared key (hex). Enables over-WiFi firmware updates via POST /ota on :8032 (AEGIS).")
+     parser.add_argument("--dry-run", action="store_true", help="Generate NVS binary but don't flash")
+     parser.add_argument("--force-partial", action="store_true",
+                         help="[deprecated since #391/#574] Suppress the missing-WiFi-trio "

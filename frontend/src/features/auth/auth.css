@@ -1,0 +1,79 @@
+/* Lock screen. Tokens only — no literal colours, no ad-hoc type sizes. */
+
+.auth {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-6);
+  padding: var(--s-6);
+  background: var(--bg-sunken);
+}
+
+.auth__panel {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  padding: var(--s-10) var(--s-8) var(--s-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+.auth__brand {
+  display: flex;
+  justify-content: center;
+}
+
+.auth__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  text-align: center;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.auth__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  text-align: center;
+}
+
+.auth__muted {
+  color: var(--text-2);
+}
+
+.auth__offline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.auth__footnote {
+  color: var(--text-3);
+  text-align: center;
+  max-width: 380px;
+}
+
+@media (max-width: 420px) {
+  .auth__panel {
+    padding: var(--s-8) var(--s-5) var(--s-6);
+  }
+}

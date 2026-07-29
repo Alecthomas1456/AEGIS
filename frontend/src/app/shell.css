@@ -1,0 +1,308 @@
+/* Application shell: floating header pill, nav, page area. Tokens only. */
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-sunken);
+}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+
+.shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: var(--s-4) var(--s-6) var(--s-2);
+  padding-left: max(var(--s-6), env(safe-area-inset-left));
+  padding-right: max(var(--s-6), env(safe-area-inset-right));
+  padding-top: max(var(--s-4), env(safe-area-inset-top));
+}
+
+.headerbar {
+  margin: 0 auto;
+  max-width: 1600px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-pill);
+  box-shadow: var(--shadow-md);
+}
+
+.headerbar__brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.headerbar__nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.headerbar__aside {
+  flex: none;
+  /* Keeps the controls hard right once the nav is dropped on small screens. */
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* ── Nav ──────────────────────────────────────────────────────────── */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+
+.nav__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 520;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.nav__item:hover {
+  color: var(--text);
+}
+
+.nav__item[aria-current="page"] {
+  color: var(--accent-strong);
+}
+
+.nav__pill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-pill);
+  z-index: 0;
+}
+
+.nav__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Between 900 and 1200 the labels are dropped so nine destinations still fit
+   the pill without wrapping. Tooltips carry the names. */
+@media (max-width: 1200px) {
+  .nav__label {
+    display: none;
+  }
+  .nav__item {
+    padding: 0 var(--s-2);
+  }
+}
+
+/* ── Header controls ──────────────────────────────────────────────── */
+
+.icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.icon-button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.icon-button__count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: var(--text-on-accent);
+  font-size: 10px;
+  line-height: 15px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 30px;
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.conn__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  flex: none;
+  background: var(--text-3);
+}
+
+.conn--online .conn__dot {
+  background: var(--ok);
+}
+.conn--connecting .conn__dot {
+  background: var(--warn);
+}
+.conn--offline .conn__dot {
+  background: var(--danger);
+}
+
+@media (max-width: 700px) {
+  .conn__label {
+    display: none;
+  }
+  .conn {
+    padding: 0;
+    width: 30px;
+    justify-content: center;
+  }
+}
+
+/* ── Page ─────────────────────────────────────────────────────────── */
+
+.shell__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--s-6);
+  padding-left: max(var(--s-6), env(safe-area-inset-left));
+  padding-right: max(var(--s-6), env(safe-area-inset-right));
+  padding-bottom: var(--s-12);
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.page-header__summary {
+  color: var(--text-2);
+}
+
+/* ── Bottom rail (small screens) ──────────────────────────────────── */
+
+.rail {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .headerbar__nav {
+    display: none;
+  }
+
+  .shell__header {
+    padding: var(--s-3);
+    padding-top: max(var(--s-3), env(safe-area-inset-top));
+  }
+
+  .shell__main {
+    padding: var(--s-4);
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .rail {
+    display: block;
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--s-2) var(--s-2)
+      calc(var(--s-2) + env(safe-area-inset-bottom));
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .rail__scroller {
+    display: flex;
+    gap: var(--s-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rail__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail__item {
+    flex: 1 0 auto;
+    min-width: 58px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: var(--s-2) var(--s-1);
+    border-radius: var(--r-md);
+    color: var(--text-3);
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 520;
+  }
+
+  .rail__item[aria-current="page"] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+  }
+}
+
+@media (max-width: 560px) {
+  .headerbar {
+    padding: var(--s-2);
+    gap: var(--s-2);
+  }
+
+  .headerbar__brand .logo__wordmark {
+    display: none;
+  }
+}

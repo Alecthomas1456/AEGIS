@@ -1,0 +1,59 @@
+AEGIS
+Copyright (c) 2026 Alec Thomas
+
+This product is licensed under the MIT License. See the LICENSE file.
+
+--------------------------------------------------------------------------------
+This product includes, depends on, or downloads at runtime software and data
+developed by third parties. The complete list, with licenses and project URLs,
+is in THIRD_PARTY_LICENSES.md. The attributions below are reproduced here
+because they are conditions of use rather than courtesies.
+
+--------------------------------------------------------------------------------
+RuView (ESP32-S3 WiFi CSI firmware)
+  Copyright (c) 2024 rUv
+  Licensed under the MIT License.
+  https://github.com/ruvnet/RuView
+
+  AEGIS flashes and provisions RuView firmware onto its WiFi sensing nodes. The
+  upstream tree is not redistributed here; scripts/setup_ruview_firmware.sh
+  fetches it. AEGIS's modifications to that firmware are distributed as
+  third_party/ruview/aegis-firmware.patch, under the same MIT terms.
+
+--------------------------------------------------------------------------------
+Map data and imagery
+
+  Street map tiles and geocoding:
+    (c) OpenStreetMap contributors
+    Data licensed under the Open Database License (ODbL) 1.0.
+    https://www.openstreetmap.org/copyright
+
+  Satellite imagery:
+    Imagery (c) Esri, Maxar, Earthstar Geographics and the GIS user community
+    Provided under Esri's terms of use, not an open license.
+    https://www.esri.com/en-us/legal/terms/full-master-agreement
+
+  These credits are displayed in the AEGIS map view and must not be removed.
+
+--------------------------------------------------------------------------------
+Models downloaded at runtime (no weights are distributed with AEGIS)
+
+  InsightFace buffalo_l — https://github.com/deepinsight/insightface
+    The insightface code is MIT-licensed. The pretrained models are NOT:
+    the project states they are "available for non-commercial research
+    purposes only". AEGIS's MIT license does not and cannot grant rights to
+    those weights. Commercial deployments must license them from InsightFace
+    or substitute a different face model.
+
+  MediaPipe EfficientDet-Lite0 and PoseLandmarker
+    Apache License 2.0 — https://github.com/google-ai-edge/mediapipe
+
+--------------------------------------------------------------------------------
+LGPL dependencies, used unmodified and not redistributed
+
+  python-zeroconf — LGPL-2.1 — https://github.com/python-zeroconf/python-zeroconf
+  python-telegram-bot — LGPL-3.0-only
+    https://github.com/python-telegram-bot/python-telegram-bot
+
+  Anyone redistributing AEGIS as a bundle must keep these replaceable and
+  include their license texts.

@@ -1,0 +1,81 @@
+# --- Core web ---
+fastapi==0.115.5
+# starlette is pinned because mcp 2.x pulls starlette 1.x, which fastapi
+# 0.115 cannot use (Router.__init__ loses `on_startup`). Keep these together.
+starlette>=0.40,<0.42
+uvicorn[standard]==0.32.1
+websockets==13.1
+python-multipart==0.0.17
+pydantic==2.10.3
+pydantic-settings==2.6.1
+python-dotenv==1.0.1
+
+# --- Async + DB ---
+aiosqlite==0.20.0
+anyio==4.6.2
+
+# --- Vision basics (mock-mode safe) ---
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+pillow==11.0.0
+
+# --- HTTP + utilities ---
+httpx==0.28.0
+
+# --- Hardware onboarding (ESP32-S3 WiFi sensors) ---
+# Serial port detection for the flash wizard. Flashing itself shells out to
+# arduino-cli (installed by setup_firmware.sh), so no esptool dep needed here.
+pyserial==3.5
+# mDNS/Bonjour service advertising so ESP32 nodes auto-discover the AEGIS
+# backend on the LAN (survives the Mac's IP changing on a mesh network).
+zeroconf==0.132.2
+
+# --- LLM / Alerts ---
+google-generativeai==0.8.3
+python-telegram-bot==21.7
+
+# --- Heavy ML deps (live mode on Mac) ---
+# These are heavy and may need MPS-specific wheels. Install via setup.sh.
+# torch
+# torchvision
+# mediapipe
+# deepface
+# tf-keras
+
+# --- optional intel extras ---
+# backend/intel/ degrades honestly without these: each subsystem reports
+# {available: false, reason, hint} via backend.intel.capabilities() rather
+# than fabricating a result. Install only what you want to switch on.
+#
+# Local speech-to-text for backend/intel/audio.py. Without it the mic
+# listener refuses to start; it never invents a transcript.
+#   pip install faster-whisper
+# faster-whisper==1.1.0
+#
+# Licence-plate OCR, first available wins (backend/intel/plates.py).
+# (a) RapidOCR — cross-platform, ~15 MB of ONNX models:
+#   pip install rapidocr-onnxruntime
+# rapidocr-onnxruntime==1.4.4
+# (b) Apple's Vision framework — free, on-device, no model download, and the
+#     better choice on this Mac. VERIFIED WORKING on macOS 15 / Python 3.11:
+#     reads a rendered plate end-to-end at confidence 1.0.
+#   pip install pyobjc-framework-Vision
+# pyobjc-framework-Vision==11.1
+#
+# Optional model files (not pip packages):
+#   data/models/plate_det.onnx  — ONNX plate detector; the pure-OpenCV
+#     contour/aspect detector is used when absent.
+#   data/models/3dmm/*.npz      — 3D morphable model basis (shapeMU/shapePC/
+#     landmark_idx) for backend/intel/face3d.py mesh fitting. Without it
+#     build() returns the texture atlas + 3D landmark set and reports
+#     mesh_available: false with the reason. Not shipped: separately licensed.
+
+# --- Dev ---
+pytest==8.3.4
+pytest-asyncio==0.24.0
+ruff==0.8.2
+
+# --- MCP server (aegis_mcp) ---
+# AEGIS exposes itself to external agents over the Model Context Protocol.
+# Pinned to 1.x: mcp 2.x requires starlette 1.x and breaks the FastAPI app.
+mcp==1.9.4

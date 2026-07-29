@@ -1,0 +1,148 @@
+/* AEGIS design tokens — the single source of colour, space, type and motion.
+   Every other stylesheet and component reads from here. Do not hardcode values
+   elsewhere; add a token instead.
+
+   The :root block is reproduced verbatim from AEGIS_V2_SPEC.md §2.2 and this
+   file is prettier-ignored so it stays byte-identical to the spec. */
+
+:root {
+  /* Surfaces */
+  --bg:            #FFFFFF;
+  --bg-sunken:     #F4F6F8;   /* page behind cards */
+  --surface:       #FFFFFF;
+  --surface-2:     #F7F9FA;
+  --surface-3:     #EEF2F4;
+
+  /* Glass (HUD over video / 3D) */
+  --glass:         rgba(255, 255, 255, 0.72);
+  --glass-strong:  rgba(255, 255, 255, 0.86);
+  --glass-dim:     rgba(246, 249, 250, 0.55);
+  --glass-blur:    blur(24px) saturate(180%);
+  --glass-line:    rgba(255, 255, 255, 0.65);
+
+  /* Ink */
+  --text:          #0B0F12;   /* near-black, primary */
+  --text-2:        #59656F;   /* secondary */
+  --text-3:        #8B98A3;   /* tertiary / captions */
+  --text-on-accent:#FFFFFF;
+
+  /* Accent — teal-blue, the ONLY accent, locked page-wide */
+  --accent:        #0FA3B1;   /* fills, graphics, active states */
+  --accent-strong: #06798A;   /* accent TEXT on white (AA: 5.1:1) */
+  --accent-soft:   rgba(15, 163, 177, 0.10);
+  --accent-line:   rgba(15, 163, 177, 0.28);
+
+  /* Semantic status — used ONLY for data state, never decoration */
+  --ok:            #12A05C;
+  --warn:          #C77A19;   /* AA on white */
+  --danger:        #D42E38;
+  --violet:        #6E5BE0;   /* pets */
+
+  /* Lines & shadow */
+  --line:          rgba(11, 15, 18, 0.09);
+  --line-soft:     rgba(11, 15, 18, 0.055);
+  --line-strong:   rgba(11, 15, 18, 0.16);
+  --shadow-sm:     0 1px 2px rgba(11,15,18,.05), 0 1px 1px rgba(11,15,18,.03);
+  --shadow-md:     0 4px 16px rgba(11,15,18,.07), 0 1px 3px rgba(11,15,18,.05);
+  --shadow-lg:     0 18px 48px rgba(11,15,18,.12), 0 2px 8px rgba(11,15,18,.06);
+
+  /* Radius — ONE system */
+  --r-xs: 6px;  --r-sm: 10px;  --r-md: 14px;  --r-lg: 20px;  --r-xl: 28px;  --r-pill: 999px;
+
+  /* Space — 4px base scale */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* Type */
+  --font: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+  --font-num: -apple-system, "SF Pro Display", system-ui, sans-serif;
+
+  /* Motion */
+  --ease:      cubic-bezier(0.32, 0.72, 0, 1);   /* Apple-ish */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast:  140ms;
+  --dur:       220ms;
+  --dur-slow:  380ms;
+}
+
+/* ── Type scale (§2.3) ─────────────────────────────────────────────
+   Locked sizes. No ad-hoc font-size anywhere else. Sentence case only. */
+
+.t-display {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.t-title-1 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+
+.t-title-2 {
+  font-size: 19px;
+  line-height: 25px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.t-title-3 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.t-body {
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 400;
+}
+
+.t-label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 520;
+}
+
+.t-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 450;
+}
+
+.t-micro {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 520;
+}
+
+/* Readouts always align digit columns. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────
+   Neutralise every transition and animation globally. Components that
+   animate in JS additionally check useReducedMotion(). */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :root {
+    --dur-fast: 1ms;
+    --dur: 1ms;
+    --dur-slow: 1ms;
+  }
+}

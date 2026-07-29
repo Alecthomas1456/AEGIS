@@ -1,0 +1,96 @@
+/* Sticky section rail beside the Settings column. */
+
+.set-nav {
+  position: sticky;
+  /* Clears the floating header pill. */
+  top: 96px;
+  align-self: start;
+}
+
+.set-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.set-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 520;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.set-nav__item:hover {
+  color: var(--text);
+}
+
+.set-nav__item.is-active {
+  color: var(--accent-strong);
+}
+
+/* The sliding highlight sits behind the label. */
+.set-nav__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+
+.set-nav__label {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.set-nav__dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+/* Below the two-column breakpoint the rail becomes a horizontal scroller
+   above the content, which is more useful on a phone than a hidden sidebar. */
+@media (max-width: 1023px) {
+  .set-nav {
+    position: static;
+    margin-bottom: var(--s-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .set-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .set-nav__list {
+    flex-direction: row;
+    gap: var(--s-1);
+  }
+
+  .set-nav__item {
+    width: auto;
+    white-space: nowrap;
+  }
+}

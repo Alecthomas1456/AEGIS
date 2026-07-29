@@ -1,0 +1,124 @@
+# ============================================================================
+# AEGIS .gitignore
+#
+# Rule zero: everything AEGIS records about a real home stays on that machine.
+# `data/` is private by default — only the .gitkeep placeholders that preserve
+# the directory layout are committed. New runtime artefacts written under
+# data/ are therefore ignored automatically.
+# ============================================================================
+
+# --- Private runtime data (faces, clips, DB, secrets, 3D scans) -------------
+# Ignore every file under data/, but keep the directories themselves visible to
+# git so the `.gitkeep` re-include at the bottom of this block can take effect.
+# (git cannot re-include a file whose parent directory is excluded, so the
+# per-directory rules below all use `/**` rather than a bare trailing slash.)
+data/**
+!data/**/
+
+# Belt and braces: these must never be committed even if a rule above is
+# loosened. Each one holds credentials or personally identifying material.
+data/auth.json
+data/wifi_provision.json
+data/ota_psks.json
+data/sensor_tokens.json
+data/mcp_token
+data/aegis.db
+data/aegis.db-*
+data/runtime_config.json
+data/world_config.json
+data/gait_signatures.json
+data/occupancy_baseline.json
+data/mode.json
+data/mode_history.json
+data/face_model.txt
+data/active_space_model
+data/captures/**
+data/clips/**
+data/evidence/**
+data/faces/**
+data/known_persons/**
+data/watchlist/**
+data/spaces/**
+data/splat/**
+data/model/**
+data/models/**
+data/_deleted_preset/**
+data/_empty_model/**
+
+# Last word: the empty-directory markers that preserve the data/ layout are the
+# ONLY thing under data/ that ships. Keep this rule last in the block.
+!data/**/.gitkeep
+
+# Downloaded model weights / checkpoints (fetched at runtime, never vendored).
+# Anchored to the repo root so they do not swallow data/models/.gitkeep.
+/models/
+/checkpoints/
+*.onnx
+*.tflite
+*.task
+*.pt
+*.pth
+*.ply
+*.splat
+*.ksplat
+
+# --- Vendored third-party source (fetched by scripts, not committed) --------
+# RuView (MIT, ruvnet/RuView) — ~900 MB / 14k files, of which AEGIS needs only
+# firmware/esp32-csi-node/. Fetch it with scripts/setup_ruview_firmware.sh.
+# See docs/wifi-sensing-hardware.md and THIRD_PARTY_LICENSES.md.
+/RuView/
+
+# Build tooling installed locally by setup.sh / setup_firmware.sh
+# (arduino-cli, the Brush gaussian-splat trainer, …).
+/.tools/
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / frontend --------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# --- Environment / secrets --------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.h
+
+# --- Logs & runtime scratch -------------------------------------------------
+*.log
+logs/
+*.pid
+_backup/
+
+# --- OS / editor ------------------------------------------------------------
+.DS_Store
+**/.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~

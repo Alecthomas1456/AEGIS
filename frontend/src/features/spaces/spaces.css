@@ -1,0 +1,398 @@
+/* Spaces: multi-home management, the scan wizard and the plan editor. */
+
+.spaces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.spaces__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.spaces__spacer {
+  flex: 1;
+}
+
+.spaces__muted {
+  color: var(--text-2);
+}
+
+.spaces__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--s-4);
+}
+
+/* ── Space card ───────────────────────────────────────────────────── */
+
+.space-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
+
+.space-card__preview {
+  height: 96px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  background:
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface-3) 100%);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.space-card__body {
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  flex: 1;
+}
+
+.space-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.space-card__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.space-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+  padding-top: var(--s-2);
+}
+
+.space-card__fail,
+.space-card__warn {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  line-height: 1.45;
+}
+
+.space-card__fail {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+.space-card__warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
+}
+
+.progressbar {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.progressbar__fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  transition: width var(--dur) var(--ease);
+}
+
+/* ── Splat preview ────────────────────────────────────────────────── */
+
+.splat {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  height: clamp(380px, 52vh, 620px);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 100% at 50% 15%, var(--surface) 0%, var(--surface-3) 100%);
+}
+
+.splat__host {
+  position: absolute;
+  inset: 0;
+}
+
+.splat__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+.splat__hint {
+  position: absolute;
+  left: var(--s-4);
+  bottom: var(--s-4);
+}
+
+/* ── Plan editor ──────────────────────────────────────────────────── */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.plan__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.plan__spacer {
+  flex: 1;
+}
+
+.plan__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: var(--s-4);
+  align-items: start;
+}
+
+.plan__svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  touch-action: none;
+}
+
+.plan__grid {
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+
+.plan__zone {
+  fill: var(--accent-soft);
+  stroke: var(--accent-line);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.plan__zone--selected {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.plan__zone--exterior {
+  fill: var(--surface-3);
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+
+.plan__zone-label {
+  fill: var(--text-2);
+  font-size: 11px;
+  font-weight: 520;
+  pointer-events: none;
+}
+
+.plan__vertex {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.plan__cone {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+
+.plan__aim {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.plan__aim-handle {
+  fill: var(--accent);
+  cursor: grab;
+}
+
+.plan__camera {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.plan__camera--selected {
+  fill: var(--accent);
+  stroke: var(--accent-strong);
+}
+
+.plan__camera-label {
+  fill: var(--text-2);
+  font-size: 11px;
+  font-weight: 520;
+  pointer-events: none;
+}
+
+.plan__empty {
+  fill: var(--text-3);
+  font-size: 13px;
+}
+
+.plan__inspector {
+  position: sticky;
+  top: var(--s-4);
+}
+
+.plan__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--s-3);
+}
+
+/* ── Calibration ──────────────────────────────────────────────────── */
+
+.calibrate__stage {
+  position: relative;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface-3);
+  touch-action: none;
+}
+
+.calibrate__stage img {
+  width: 100%;
+  display: block;
+}
+
+.calibrate__stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.calibrate__quad {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.calibrate__corner {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 3;
+  cursor: grab;
+}
+
+/* ── Wizard ───────────────────────────────────────────────────────── */
+
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.wizard__choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  text-align: left;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.wizard__choice:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.wizard__choice-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.wizard__tag {
+  padding: 1px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-strong);
+}
+
+.wizard__presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-2);
+}
+
+.wizard__preset {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.wizard__preset[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wizard__preview {
+  width: 100%;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+}
+
+.wizard__error {
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+@media (max-width: 860px) {
+  .plan__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plan__inspector {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .wizard__presets {
+    grid-template-columns: 1fr;
+  }
+}
